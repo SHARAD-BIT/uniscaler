@@ -10,13 +10,35 @@ import CourseData from "../Utils/CourseData";
 import EnquiryForm from "../Utils/Enquiry";
 import NewsLetter from "../Decorators/NewsLetter";
 import SocialMedia from "../Utils/SocialMedia";
+import Link from "@/Utils/StateLink";
+import { fetchCollegesForSearch } from "@/lib/collegeSearchClient";
 import CryptoJS from "crypto-js";
+
+// Same key as CollegeSearch.jsx: collegeInSearchData names carry stray spaces
+// and mixed case ("Amity university " for the rail's "Amity university").
+const nameKey = (value) =>
+  String(value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+
+// Same defensive parse as ExploreByCollege: `images` and `course` are JSON
+// strings, but older rows hold plain text.
+const parseJsonList = (value) => {
+  try {
+    const parsed = JSON.parse(value || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 const CollegeDetails = () => {
   const { navState: state, setNavState } = useNavigationState();
   const [details, setDetails] = useState("overview");
   const [fetched, setIsFetch] = useState(false);
   const [list, setList] = useState([]);
   const [enquiryData, setEnquiryData] = useState(null);
+  // "idle" while a missing college is being looked up, "missing" if it is not
+  // in collegeInSearchData either.
+  const [fallback, setFallback] = useState("idle");
   const Data = new Date().getDate();
   const navigate = useRouter();
   const encryptedToken = CryptoJS.AES.encrypt(
@@ -286,6 +308,45 @@ const CollegeDetails = () => {
   const allName = Object.keys(data).map((item) => {
     return data[item].name;
   });
+
+  // A college with no detail entry here — no hard-coded block above and no
+  // popularCollegeListData row, a table that is empty locally and on live —
+  // has nothing for the tabs below to show. Sharda and Amity on the homepage
+  // rail are such colleges. Show it on /college-info instead, built from its
+  // collegeInSearchData row exactly as ExploreByCollege builds that page's
+  // state, so it gets its real description, courses and photos.
+  const openCollegeInfo = () => {
+    const wanted = nameKey(state?.name?.replace(/-/g, " "));
+    fetchCollegesForSearch(state?.name ?? "")
+      .then((res) => {
+        const rows = res?.code === 200 && Array.isArray(res.data) ? res.data : [];
+        const row = rows.find((item) => nameKey(item.collegeName) === wanted);
+        if (!row) {
+          setFallback("missing");
+          return;
+        }
+        const images = parseJsonList(row.images);
+        setNavState({
+          college: {
+            name: row.collegeName,
+            location: row?.location,
+            description: row?.description,
+            gallery: images.map(
+              (image) =>
+                `${process.env.NEXT_PUBLIC_SERVER_URL}collegeGallery/${image}`
+            ),
+            courses: parseJsonList(row?.course),
+            website: row?.website || "N/A",
+          },
+        });
+        // Trimmed first: "Amity university " would otherwise end in "-".
+        navigate.replace(
+          `/college-info/${row.collegeName.trim().replace(/\s+/g, "-")}`
+        );
+      })
+      .catch(() => setFallback("missing"));
+  };
+
   useLayoutEffect(() => {
     if (!state) {
       navigate.replace("/");
@@ -293,6 +354,7 @@ const CollegeDetails = () => {
     window.scrollTo(0, 0);
     const title = document.title;
     document.title = `${state?.name} - Uniscaler`;
+    const hasDetail = Boolean(state && data[state.id]);
     // fetch data from for server
     !allName.includes(state?.name) &&
       fetch(`${process.env.NEXT_PUBLIC_WEBSITE_API}/fetchPopularColleges`, {
@@ -308,10 +370,24 @@ const CollegeDetails = () => {
           res.json().then((data) => {
             data.code === 200 && setList(data.data);
             data.code === 200 && setIsFetch(true);
-            data.code === 200 && setDetails("paragraph");
+            // This used to also switch the tab to "paragraph" — an empty
+            // placeholder that kept Overview from rendering before
+            // data[state.id] existed. The guard above the return now does
+            // that, and the switch hid AIBM's hard-coded Overview whenever
+            // this request answered: its rail name lacks "(AIBM)", so the
+            // request is always made.
+            // Mirrors the match in the effect below that fills data[state.id].
+            const rows = Array.isArray(data.data) ? data.data : [];
+            const listed = rows.some(
+              (item) => item.cName?.trim() === state?.name.replace(/-/g, " ")
+            );
+            if (state && !hasDetail && !listed) openCollegeInfo();
           })
         )
-        .catch((err) => console.log(err));
+        .catch((err) => {
+          console.log(err);
+          if (state && !hasDetail) openCollegeInfo();
+        });
     return () => {
       document.title = title;
     };
@@ -353,6 +429,33 @@ const CollegeDetails = () => {
   // No navigation state means this page was opened directly. The effect above
   // redirects; render nothing until it does, rather than dereferencing null.
   if (!state) return null;
+  // Overview, CourseData, EnquiryForm and SocialMedia all dereference
+  // data[state.id], so they must never render without it. Until there is
+  // detail data, openCollegeInfo() is either moving on to /college-info or
+  // has found nothing.
+  if (!data[state.id]) {
+    const label = state.label || state.name;
+    return (
+      <main className="top">
+        <section className="cd-fallback">
+          {fallback === "missing" ? (
+            <>
+              <p>
+                Full details for {label ? <strong>{label}</strong> : "this college"}{" "}
+                are not available yet.
+              </p>
+              <div className="cd-fallback-links">
+                <Link href="/college">Browse all colleges</Link>
+                <Link href="/contact">Talk to a counsellor</Link>
+              </div>
+            </>
+          ) : (
+            <p>Loading college details...</p>
+          )}
+        </section>
+      </main>
+    );
+  }
   return (
     <main className="top">
       <CollegeHeader image={state?.img} alt={state?.name} />

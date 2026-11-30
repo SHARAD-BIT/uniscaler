@@ -95,3 +95,28 @@
     margin-left: 1rem;
   }
 }
+
+/* Shown by CollegeDetails while a college with no detail entry is being
+   handed on to /college-info, or if it is not found there either. */
+.cd-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 1400px;
+  min-height: 40vh;
+  margin: 0 auto;
+  padding: clamp(60px, 8vw, 120px) 1rem 2rem;
+}
+.cd-fallback-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.cd-fallback-links a {
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
+  background-color: var(--accent);
+  color: var(--light);
+  font-weight: 600;
+  text-decoration: none;
+}
