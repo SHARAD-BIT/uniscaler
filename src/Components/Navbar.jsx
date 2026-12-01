@@ -73,11 +73,13 @@ const Navbar = () => {
   // The `Icon` branch is kept in the markup below, not deleted — it is what
   // renders if an item is ever added without artwork.
   const appShortcuts = [
+    /* Hidden for live release:
     {
       name: "Refer & Earn",
       href: "/refer-and-earn",
       img: "/nav-icons/refer-and-earn.svg",
     },
+    */
     {
       name: "AI Assistance",
       href: "/ai",
@@ -128,7 +130,8 @@ const Navbar = () => {
     { name: "Blogs", href: "/blogs" },
     { name: "Videos", href: "/videos" },
     { name: "Help", href: "/help" },
-    { name: "Education Loan", href: "/education-loan" },
+    // Hidden for live release:
+    // { name: "Education Loan", href: "/education-loan" },
     { name: "Scholarship", href: "/scholarship" },
     { name: "Register", href: "/register" },
   ];

@@ -97,10 +97,12 @@ const Footer = () => {
             name:"Direct admission",
             path:"/direct-admission"
         },
+        /* Hidden for live release:
         {
           name: "Education Loan",
           path: "/education-loan",
         },
+        */
         {
           name: "Scholarship",
           path: "/scholarship",
