@@ -28,14 +28,14 @@ export const metadata = {
   robots: "index, follow",
   icons: {
     icon: [
-      { url: "/icon-48x48.png", sizes: "48x48", type: "image/png" },
-      { url: "/icon-96x96.png", sizes: "96x96", type: "image/png" },
-      { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/uniscaler-icon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/uniscaler-icon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/uniscaler-icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/uniscaler-favicon.ico", sizes: "48x48", type: "image/x-icon" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/uniscaler-favicon.ico",
     apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "/uniscaler-apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
   },
   openGraph: {
