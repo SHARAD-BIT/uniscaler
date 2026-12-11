@@ -26,7 +26,18 @@ export const metadata = {
   keywords:
     "Uniscaler,top colleges and universities of india, higher education, vocational courses, academic programs,Top colleges in India in 2024,education loan, best course after 12th in 2024, best college for engineering,best college for medical, btech, best college for law",
   robots: "index, follow",
-  icons: { icon: "/mainLogoMobile.svg" },
+  icons: {
+    icon: [
+      { url: "/icon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     title: "Uniscaler - Discover Top Colleges & Universities",
     description:
